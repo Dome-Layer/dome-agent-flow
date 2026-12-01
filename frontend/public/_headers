@@ -1,4 +1,6 @@
 # Cloudflare applies this to files served without the Worker (wrangler.jsonc run_worker_first).
-# Next names these by content hash, so a changed file gets a new URL: cache for a year.
+# Revalidated by ETag on every load, not cached for a year: this file applies the same header to a
+# 404 as to a found file, so a long rule kept a deploy's brief 404s in browsers (domelayer.com,
+# 2026-12-01). An unchanged file costs a 304.
 /_next/static/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=0, must-revalidate
