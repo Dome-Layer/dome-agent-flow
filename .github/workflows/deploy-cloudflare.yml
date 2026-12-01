@@ -88,5 +88,9 @@ jobs:
           asset=$(grep -oE '/_next/static/[^"]+[.]js' page.html | head -1)
           cache=$(curl -sI "$HOST$asset" | tr -d '\r' | grep -i '^cache-control:' || true)
           echo "$asset $cache"
-          if [[ "$cache" != *immutable* ]]; then echo "::error::$asset is not cached as immutable"; fail=1; fi
+          if [[ "$cache" != *must-revalidate* ]]; then echo "::error::$asset is not revalidated"; fail=1; fi
+          # A missing bundle file must never be cached for long, or a deploy's brief 404s stick in browsers.
+          missing=$(curl -sI "$HOST/_next/static/chunks/missing-$RANDOM.js" | tr -d '\r' | grep -i '^cache-control:' || true)
+          echo "missing asset $missing"
+          if [[ "$missing" == *immutable* || "$missing" == *31536000* ]]; then echo "::error::a missing asset is cached for long"; fail=1; fi
           exit $fail
