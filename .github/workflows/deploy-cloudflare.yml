@@ -86,11 +86,15 @@ jobs:
           if [ -z "$robots" ]; then echo "::error::missing noindex (every tool host sends it)"; fail=1; fi
           check /robots.txt 200
           asset=$(grep -oE '/_next/static/[^"]+[.]js' page.html | head -1)
-          cache=$(curl -sI "$HOST$asset" | tr -d '\r' | grep -i '^cache-control:' || true)
-          echo "$asset $cache"
-          if [[ "$cache" != *must-revalidate* ]]; then echo "::error::$asset is not revalidated"; fail=1; fi
+          # A deploy takes a few seconds to reach every edge, so the old headers can still answer at first.
           # A missing bundle file must never be cached for long, or a deploy's brief 404s stick in browsers.
-          missing=$(curl -sI "$HOST/_next/static/chunks/missing-$RANDOM.js" | tr -d '\r' | grep -i '^cache-control:' || true)
-          echo "missing asset $missing"
-          if [[ "$missing" == *immutable* || "$missing" == *31536000* ]]; then echo "::error::a missing asset is cached for long"; fail=1; fi
+          cache_ok=0
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            cache=$(curl -sI "$HOST$asset?smoke=$RANDOM" | tr -d '\r' | grep -i '^cache-control:' || true)
+            missing=$(curl -sI "$HOST/_next/static/chunks/missing-$RANDOM$RANDOM.js" | tr -d '\r' | grep -i '^cache-control:' || true)
+            echo "attempt $attempt: $asset $cache | missing asset $missing"
+            if [[ "$cache" == *must-revalidate* && "$missing" != *immutable* && "$missing" != *31536000* ]]; then cache_ok=1; break; fi
+            sleep 5
+          done
+          if [ "$cache_ok" != 1 ]; then echo "::error::$asset is not revalidated, or a missing asset is cached for long"; fail=1; fi
           exit $fail
