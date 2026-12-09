@@ -47,7 +47,7 @@ export function RunCard({ run }: { run: RunRecord }) {
             {t.queue.rulesTriggered(d.rules_triggered.length, d.rules_triggered.length.toLocaleString(intl))}
           </span>
         )}
-        {run.council && <Badge label={t.queue.councilConsulted} color="var(--color-accent)" />}
+        {run.council && <Badge label={t.queue.councilConsulted} color="var(--color-text-accent)" />}
       </div>
     </div>
   );
