@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MESSAGES, roleLabel, statusLabel } from "./messages";
+import { MESSAGES, closeNote, roleLabel, statusLabel } from "./messages";
 
 /** The shape of a catalogue, with functions and arrays reduced to markers, for comparing languages. */
 function shape(value: unknown): unknown {
@@ -45,5 +45,17 @@ describe('Agent Flow catalogue (roadmap row "tools in every site language")', ()
     expect(statusLabel(MESSAGES.it, "archived")).toBe("archived");
     expect(MESSAGES.de.detail.runIs(statusLabel(MESSAGES.de, "approved"), "ok")).toBe("Dieser Lauf ist freigegeben: ok.");
     expect(MESSAGES.en.detail.runIs(statusLabel(MESSAGES.en, "rejected"), null)).toBe("This run is rejected.");
+  });
+});
+
+describe("run sentence", () => {
+  it("never ends on a double full stop", () => {
+    expect(MESSAGES.de.detail.runIs("freigegeben", "Approved. PO matched.")).toBe(
+      "Dieser Lauf ist freigegeben: Approved. PO matched.",
+    );
+    expect(MESSAGES.en.detail.runIs("approved", "PO matched")).toBe("This run is approved: PO matched.");
+    expect(MESSAGES.it.detail.runIs("approvata", null)).toBe("Questa esecuzione è approvata.");
+    expect(closeNote("  ")).toBe(".");
+    expect(closeNote("Really?")).toBe(": Really?");
   });
 });
