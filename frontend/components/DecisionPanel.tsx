@@ -63,7 +63,7 @@ export function DecisionPanel({ workflowRunId }: { workflowRunId: string }) {
           onClick={() => act("approve")}
           disabled={busy}
           className="px-4 py-2 rounded-dome text-sm font-medium disabled:opacity-60"
-          style={{ background: "var(--color-success)", color: "#fff" }}
+          style={{ background: "var(--color-success-solid)", color: "var(--color-text-on-accent)" }}
         >
           {t.decide.approve}
         </button>
@@ -71,7 +71,7 @@ export function DecisionPanel({ workflowRunId }: { workflowRunId: string }) {
           onClick={() => act("reject")}
           disabled={busy}
           className="px-4 py-2 rounded-dome text-sm font-medium disabled:opacity-60"
-          style={{ background: "var(--color-error)", color: "#fff" }}
+          style={{ background: "var(--color-error-solid)", color: "var(--color-text-on-accent)" }}
         >
           {t.decide.reject}
         </button>

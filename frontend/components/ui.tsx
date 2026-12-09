@@ -22,7 +22,7 @@ export function formatMoney(
 
 const DECISION_COLOR: Record<Decision, string> = {
   auto_approve: "var(--color-success)",
-  route_to_council: "var(--color-accent)",
+  route_to_council: "var(--color-text-accent)",
   require_human: "var(--color-warning)",
   reject: "var(--color-error)",
 };
