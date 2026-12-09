@@ -16,6 +16,16 @@ export type Role = "manager" | "director" | "cfo";
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
+/**
+ * ": note." after a run's status, or "." with no note. A note the approver already ended with a
+ * full stop (or ? ! …) keeps its own ending, so the sentence never closes on "..".
+ */
+export function closeNote(note: string | null): string {
+  const text = note?.trim();
+  if (!text) return ".";
+  return /[.!?…]$/.test(text) ? `: ${text}` : `: ${text}.`;
+}
+
 const en = {
   nav: { approvals: "Approvals" },
   notAvailable: "N/A",
@@ -65,7 +75,7 @@ const en = {
     consensus: (pct: string) => `Consensus confidence: ${pct}`,
     recommendation: "Recommendation:",
     dissent: "Dissent:",
-    runIs: (status: string, note: string | null) => `This run is ${status}${note ? `: ${note}` : ""}.`,
+    runIs: (status: string, note: string | null) => `This run is ${status}${closeNote(note)}`,
   },
   decide: {
     noteLabel: "Approval note (recorded in the audit trail)",
@@ -127,7 +137,7 @@ const it: Messages = {
     consensus: (pct) => `Affidabilità del consenso: ${pct}`,
     recommendation: "Raccomandazione:",
     dissent: "Pareri contrari:",
-    runIs: (status, note) => `Questa esecuzione è ${status}${note ? `: ${note}` : ""}.`,
+    runIs: (status, note) => `Questa esecuzione è ${status}${closeNote(note)}`,
   },
   decide: {
     noteLabel: "Nota di approvazione (registrata nella traccia di audit)",
@@ -187,7 +197,7 @@ const nl: Messages = {
     consensus: (pct) => `Betrouwbaarheid van de consensus: ${pct}`,
     recommendation: "Aanbeveling:",
     dissent: "Afwijkende meningen:",
-    runIs: (status, note) => `Deze run is ${status}${note ? `: ${note}` : ""}.`,
+    runIs: (status, note) => `Deze run is ${status}${closeNote(note)}`,
   },
   decide: {
     noteLabel: "Toelichting (vastgelegd in de audittrail)",
@@ -247,7 +257,7 @@ const de: Messages = {
     consensus: (pct) => `Konfidenz des Konsenses: ${pct}`,
     recommendation: "Empfehlung:",
     dissent: "Abweichende Meinungen:",
-    runIs: (status, note) => `Dieser Lauf ist ${status}${note ? `: ${note}` : ""}.`,
+    runIs: (status, note) => `Dieser Lauf ist ${status}${closeNote(note)}`,
   },
   decide: {
     noteLabel: "Begründung (wird im Prüfpfad gespeichert)",
