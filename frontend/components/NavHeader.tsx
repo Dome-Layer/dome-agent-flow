@@ -3,9 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ToolHeader } from "@dome-layer/dome-ui";
-
-// The approvals queue is the home page, so it is the only nav item (no separate "Home" pointing at "/").
-const navLinks = [{ label: "Approvals", href: "/" }];
+import { useT } from "@/lib/i18n";
 
 function renderLink(props: {
   href: string;
@@ -32,6 +30,9 @@ function renderLink(props: {
 
 export function NavHeader() {
   const pathname = usePathname();
+  const t = useT();
+  // The approvals queue is the home page, so it is the only nav item (no separate "Home" pointing at "/").
+  const navLinks = [{ label: t.nav.approvals, href: "/" }];
 
   return (
     <ToolHeader
@@ -39,6 +40,7 @@ export function NavHeader() {
       showHomeLink={false}
       renderLink={renderLink}
       navLinks={navLinks}
+      languages
       currentPath={pathname ?? undefined}
     />
   );

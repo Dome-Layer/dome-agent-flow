@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { postDecision } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 
 export function DecisionPanel({ workflowRunId }: { workflowRunId: string }) {
   const router = useRouter();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
 
   async function act(decision: "approve" | "reject") {
     setBusy(true);
@@ -18,7 +20,7 @@ export function DecisionPanel({ workflowRunId }: { workflowRunId: string }) {
       router.push("/");
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to submit decision");
+      setError(e instanceof Error ? e.message : t.decide.failed);
       setBusy(false);
     }
   }
@@ -32,12 +34,14 @@ export function DecisionPanel({ workflowRunId }: { workflowRunId: string }) {
       }}
     >
       <label
+        htmlFor="decision-note"
         className="block text-sm font-medium mb-2"
         style={{ color: "var(--color-text-primary)" }}
       >
-        Approval note (recorded in the audit trail)
+        {t.decide.noteLabel}
       </label>
       <textarea
+        id="decision-note"
         value={note}
         onChange={(e) => setNote(e.target.value)}
         rows={2}
@@ -47,7 +51,7 @@ export function DecisionPanel({ workflowRunId }: { workflowRunId: string }) {
           border: "1px solid var(--color-border-default)",
           color: "var(--color-text-primary)",
         }}
-        placeholder="Reason for the decision…"
+        placeholder={t.decide.notePlaceholder}
       />
       {error && (
         <p className="text-sm mb-2" style={{ color: "var(--color-error)" }}>
@@ -61,7 +65,7 @@ export function DecisionPanel({ workflowRunId }: { workflowRunId: string }) {
           className="px-4 py-2 rounded-dome text-sm font-medium disabled:opacity-60"
           style={{ background: "var(--color-success)", color: "#fff" }}
         >
-          Approve
+          {t.decide.approve}
         </button>
         <button
           onClick={() => act("reject")}
@@ -69,7 +73,7 @@ export function DecisionPanel({ workflowRunId }: { workflowRunId: string }) {
           className="px-4 py-2 rounded-dome text-sm font-medium disabled:opacity-60"
           style={{ background: "var(--color-error)", color: "#fff" }}
         >
-          Reject
+          {t.decide.reject}
         </button>
       </div>
     </div>

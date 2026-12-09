@@ -4,7 +4,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
-# E501 (line-too-long) is intentionally disabled — `ruff format` handles layout,
+# E501 (line-too-long) is intentionally disabled: `ruff format` handles layout,
 # and data literals / prompt strings may exceed the nominal length.
 ignore = ["E501"]
 

@@ -4,9 +4,11 @@ import { AuthGuard } from "@dome-layer/dome-ui";
 import Link from "next/link";
 import { usePendingRuns } from "@/hooks/useRuns";
 import { RunCard } from "@/components/RunCard";
+import { useT } from "@/lib/i18n";
 
 export default function ApprovalsPage() {
   const { runs, loading, error } = usePendingRuns();
+  const t = useT();
 
   return (
     <AuthGuard>
@@ -15,15 +17,15 @@ export default function ApprovalsPage() {
           className="text-xl font-semibold mb-2 tracking-dome-tight"
           style={{ color: "var(--color-text-primary)" }}
         >
-          Pending approvals
+          {t.queue.title}
         </h1>
         <p className="mb-6 text-sm" style={{ color: "var(--color-text-secondary)" }}>
-          Invoices the governed agent flow has routed to a human for sign-off.
+          {t.queue.intro}
         </p>
 
         {loading && (
           <p className="text-sm" style={{ color: "var(--color-text-secondary)" }}>
-            Loading…
+            {t.loading}
           </p>
         )}
         {error && (
@@ -33,7 +35,7 @@ export default function ApprovalsPage() {
         )}
         {!loading && !error && runs.length === 0 && (
           <p className="text-sm" style={{ color: "var(--color-text-secondary)" }}>
-            Nothing waiting for approval right now.
+            {t.queue.empty}
           </p>
         )}
 

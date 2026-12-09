@@ -1,9 +1,17 @@
-import type { Decision } from "@/types/runs";
+"use client";
 
-export function formatMoney(amount: number | null, currency: string | null): string {
-  if (amount == null) return "N/A";
+import type { Decision } from "@/types/runs";
+import { useT } from "@/lib/i18n";
+
+export function formatMoney(
+  amount: number | null,
+  currency: string | null,
+  intl = "en-GB",
+  na = "N/A",
+): string {
+  if (amount == null) return na;
   try {
-    return new Intl.NumberFormat("en-GB", {
+    return new Intl.NumberFormat(intl, {
       style: "currency",
       currency: currency || "EUR",
     }).format(amount);
@@ -11,13 +19,6 @@ export function formatMoney(amount: number | null, currency: string | null): str
     return `${amount.toFixed(2)} ${currency ?? ""}`.trim();
   }
 }
-
-const DECISION_LABEL: Record<Decision, string> = {
-  auto_approve: "Auto-approved",
-  route_to_council: "Council review",
-  require_human: "Needs approval",
-  reject: "Rejected",
-};
 
 const DECISION_COLOR: Record<Decision, string> = {
   auto_approve: "var(--color-success)",
@@ -38,7 +39,8 @@ export function Badge({ label, color }: { label: string; color: string }) {
 }
 
 export function DecisionBadge({ decision }: { decision: Decision }) {
-  return <Badge label={DECISION_LABEL[decision]} color={DECISION_COLOR[decision]} />;
+  const t = useT();
+  return <Badge label={t.decision[decision] ?? decision} color={DECISION_COLOR[decision]} />;
 }
 
 export function severityColor(severity: string): string {
