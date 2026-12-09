@@ -7,6 +7,8 @@ import Link from "next/link";
 import { useRun } from "@/hooks/useRuns";
 import { DecisionPanel } from "@/components/DecisionPanel";
 import { Badge, DecisionBadge, formatMoney, severityColor } from "@/components/ui";
+import { percent, useIntlLocale, useT } from "@/lib/i18n";
+import { roleLabel, statusLabel } from "@/lib/messages";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -25,6 +27,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export default function RunDetailClient() {
   const id = idFromPath(usePathname());
   const { run, loading, error } = useRun(id);
+  const t = useT();
+  const intl = useIntlLocale();
+  const f = t.detail.fields;
+  const money = (amount: number | null, currency: string | null) =>
+    formatMoney(amount, currency, intl, t.notAvailable);
 
   const inv = run?.invoice ?? null;
   const decision = run?.decision ?? null;
@@ -33,16 +40,16 @@ export default function RunDetailClient() {
 
   const fields: Array<[string, string | null | undefined]> = inv
     ? [
-        ["Invoice #", inv.invoice_number],
-        ["Vendor", inv.vendor_name],
-        ["Amount", formatMoney(inv.amount, inv.currency)],
-        ["Category", inv.category],
-        ["Vendor country", inv.country],
-        ["VAT id", inv.vat_id],
-        ["PO number", inv.po_number],
-        ["Invoice date", inv.invoice_date],
-        ["Due date", inv.due_date],
-        ["Extraction confidence", `${Math.round(inv.overall_confidence * 100)}%`],
+        [f.invoiceNumber, inv.invoice_number],
+        [f.vendor, inv.vendor_name],
+        [f.amount, money(inv.amount, inv.currency)],
+        [f.category, inv.category],
+        [f.country, inv.country],
+        [f.vatId, inv.vat_id],
+        [f.poNumber, inv.po_number],
+        [f.invoiceDate, inv.invoice_date],
+        [f.dueDate, inv.due_date],
+        [f.confidence, percent(inv.overall_confidence, intl)],
       ]
     : [];
 
@@ -54,12 +61,12 @@ export default function RunDetailClient() {
           className="text-sm"
           style={{ color: "var(--color-text-accent)" }}
         >
-          ← Back to approvals
+          {t.detail.back}
         </Link>
 
         {loading && (
           <p className="text-sm mt-6" style={{ color: "var(--color-text-secondary)" }}>
-            Loading…
+            {t.loading}
           </p>
         )}
         {error && (
@@ -76,34 +83,34 @@ export default function RunDetailClient() {
                   className="text-xl font-semibold tracking-dome-tight"
                   style={{ color: "var(--color-text-primary)" }}
                 >
-                  {inv?.vendor_name ?? "Unknown vendor"}
+                  {inv?.vendor_name ?? t.queue.unknownVendor}
                 </h1>
                 <p className="text-xs mt-1" style={{ color: "var(--color-text-secondary)" }}>
-                  {run.workflow_run_id} · {run.status}
+                  {run.workflow_run_id} · {statusLabel(t, run.status)}
                 </p>
               </div>
               <div className="text-right">
                 <div className="text-lg font-semibold" style={{ color: "var(--color-text-primary)" }}>
-                  {formatMoney(inv?.amount ?? null, inv?.currency ?? null)}
+                  {money(inv?.amount ?? null, inv?.currency ?? null)}
                 </div>
                 {decision && (
                   <div className="mt-1 flex gap-2 justify-end">
                     <DecisionBadge decision={decision.decision} />
                     {decision.required_role && (
-                      <Badge label={`${decision.required_role} sign-off`} color="var(--color-warning)" />
+                      <Badge label={t.signOff(roleLabel(t, decision.required_role))} color="var(--color-warning)" />
                     )}
                   </div>
                 )}
               </div>
             </div>
 
-            <Section title="Extracted invoice (Document Intelligence)">
+            <Section title={t.detail.extracted}>
               <dl className="grid grid-cols-2 gap-x-6 gap-y-2">
                 {fields.map(([label, value]) => (
                   <div key={label} className="flex justify-between gap-3 text-sm">
                     <dt style={{ color: "var(--color-text-secondary)" }}>{label}</dt>
                     <dd className="text-right" style={{ color: "var(--color-text-primary)" }}>
-                      {value || "N/A"}
+                      {value || t.notAvailable}
                     </dd>
                   </div>
                 ))}
@@ -111,10 +118,10 @@ export default function RunDetailClient() {
             </Section>
 
             {decision && (
-              <Section title="Policy evaluation (rules engine)">
+              <Section title={t.detail.policy}>
                 {decision.flags.length === 0 && (
                   <p className="text-sm" style={{ color: "var(--color-text-secondary)" }}>
-                    No rules triggered.
+                    {t.detail.noRules}
                   </p>
                 )}
                 <ul className="space-y-2">
@@ -138,7 +145,7 @@ export default function RunDetailClient() {
             )}
 
             {council && (
-              <Section title="Council decision brief (LLM Council)">
+              <Section title={t.detail.council}>
                 {council.verdict && (
                   <p className="text-sm mb-2" style={{ color: "var(--color-text-primary)" }}>
                     {council.verdict}
@@ -146,18 +153,18 @@ export default function RunDetailClient() {
                 )}
                 {typeof council.consensus_confidence === "number" && (
                   <p className="text-xs mb-2" style={{ color: "var(--color-text-secondary)" }}>
-                    Consensus confidence: {Math.round(council.consensus_confidence * 100)}%
+                    {t.detail.consensus(percent(council.consensus_confidence, intl))}
                   </p>
                 )}
                 {council.recommendation && (
                   <p className="text-sm" style={{ color: "var(--color-text-secondary)" }}>
-                    <span className="font-medium">Recommendation: </span>
+                    <span className="font-medium">{t.detail.recommendation} </span>
                     {council.recommendation}
                   </p>
                 )}
                 {council.dissenting_views && council.dissenting_views.length > 0 && (
                   <p className="text-xs mt-2" style={{ color: "var(--color-text-tertiary)" }}>
-                    Dissent: {council.dissenting_views.join("; ")}
+                    {t.detail.dissent} {council.dissenting_views.join("; ")}
                   </p>
                 )}
               </Section>
@@ -169,8 +176,7 @@ export default function RunDetailClient() {
               run.status !== "received" &&
               run.status !== "extracted" && (
                 <p className="text-sm mt-4" style={{ color: "var(--color-text-secondary)" }}>
-                  This run is {run.status}
-                  {run.decision_note ? `: ${run.decision_note}` : ""}.
+                  {t.detail.runIs(statusLabel(t, run.status), run.decision_note ?? null)}
                 </p>
               )
             )}
